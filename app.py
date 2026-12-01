@@ -542,7 +542,6 @@ with st.expander(
             "✨ Đã xé bỏ hoàn toàn! Con đã chọn cách giải tỏa văn minh thay vì gây gổ"
             " xích mích."
         )
-      
 
 st.markdown("---")
 
