@@ -523,13 +523,13 @@ with st.expander(
           "✨ Tuyệt vời lắm! Cơn giận đã nguôi bớt rồi, giờ cô trò mình cùng suy"
           " ngẫm cách giải quyết nhé."
       )
- with tab_tear:
+  with tab_tear:
     if "tear_cleared" not in st.session_state:
-        st.session_state["tear_cleared"] = False
+      st.session_state["tear_cleared"] = False
 
     def clear_tear_text():
-        st.session_state["tear_box"] = ""
-        st.session_state["tear_cleared"] = True
+      st.session_state["tear_box"] = ""
+      st.session_state["tear_cleared"] = True
 
     st.text_area(
         "Viết hết những lời bực bội vào đây:",
@@ -538,10 +538,10 @@ with st.expander(
     )
     st.button("🔥 Xé bỏ & Thổi bay", on_click=clear_tear_text)
     if st.session_state.get("tear_cleared", False):
-        st.success(
-            "✨ Đã xé bỏ hoàn toàn! Con đã chọn cách giải tỏa văn minh thay vì gây gổ"
-            " xích mích."
-        )
+      st.success(
+          "✨ Đã xé bỏ hoàn toàn! Con đã chọn cách giải tỏa văn minh thay vì gây"
+          " gổ xích mích."
+      )
 
 st.markdown("---")
 
@@ -836,24 +836,32 @@ if st.session_state.get("has_new_reply", False):
   else:
     st.markdown(reply_text)
 
-  # Khảo sát hữu ích
+  # NÚT ĐÁNH GIÁ NHẸ LÒNG CHO CÂU TRẢ LỜI ĐẦU TIÊN
   st.divider()
   feedback = st.session_state.get("feedback")
   if feedback is None:
     st.write("**Lời dặn dò của Cô Tư Phùng có giúp con nhẹ lòng hơn chưa?**")
     c_btn1, c_btn2 = st.columns(2)
     with c_btn1:
-      if st.button("👍 Dạ rồi, con đã thấy nhẹ lòng và bình tĩnh hơn"):
+      if st.button(
+          "👍 Dạ rồi, con đã thấy nhẹ lòng và bình tĩnh hơn",
+          key="fb_first_yes",
+          use_container_width=True,
+      ):
         sync_to_sheet("helpful_yes")
         stats["helpful_yes"] += 1
         st.session_state["feedback"] = "yes"
-        feedback = "yes"
+        st.rerun()
     with c_btn2:
-      if st.button("👎 Con vẫn còn thấy lo lắng và bối rối..."):
+      if st.button(
+          "👎 Con vẫn còn thấy lo lắng và bối rối...",
+          key="fb_first_no",
+          use_container_width=True,
+      ):
         sync_to_sheet("helpful_no")
         stats["helpful_no"] += 1
         st.session_state["feedback"] = "no"
-        feedback = "no"
+        st.rerun()
 
   if feedback == "yes":
     st.success(
@@ -867,11 +875,11 @@ if st.session_state.get("has_new_reply", False):
         " bên dưới cho cô nha."
     )
 
-  # Lịch sử trò chuyện tiếp nối
+  # CÁC LƯỢT TRÒ CHUYỆN TIẾP NỐI (HIỂN THỊ NÚT ĐÁNH GIÁ SAU MỖI CÂU CỦA CÔ)
   history = st.session_state["chat_history"]
   if len(history) > 2:
     st.subheader("🗨️ Cuộc trò chuyện tiếp nối cùng Cô Tư Phùng:")
-    for msg in history[2:]:
+    for idx, msg in enumerate(history[2:], start=2):
       if msg["role"] == "user":
         with st.chat_message("user"):
           st.write(msg["text"])
@@ -879,7 +887,47 @@ if st.session_state.get("has_new_reply", False):
         with st.chat_message("assistant", avatar="🌱"):
           st.markdown(clean_reply(msg["text"]))
 
-  # Form nhập tâm sự tiếp nối
+        # Nút khảo sát nhẹ lòng gắn riêng cho từng câu trả lời tiếp nối
+        fu_fb_key = f"fu_feedback_{idx}"
+        current_fu_fb = st.session_state.get(fu_fb_key)
+
+        if current_fu_fb is None:
+          st.caption(
+              "💬 **Lời dặn dò này của Cô Tư Phùng có giúp con nhẹ lòng hơn"
+              " chưa?**"
+          )
+          col_fu_y, col_fu_n = st.columns([1, 1])
+          with col_fu_y:
+            if st.button(
+                "👍 Con thấy nhẹ lòng và bình tĩnh hơn",
+                key=f"btn_yes_{idx}",
+                use_container_width=True,
+            ):
+              sync_to_sheet("helpful_yes")
+              stats["helpful_yes"] += 1
+              st.session_state[fu_fb_key] = "yes"
+              st.rerun()
+          with col_fu_n:
+            if st.button(
+                "👎 Con vẫn còn lo lắng, băn khoăn...",
+                key=f"btn_no_{idx}",
+                use_container_width=True,
+            ):
+              sync_to_sheet("helpful_no")
+              stats["helpful_no"] += 1
+              st.session_state[fu_fb_key] = "no"
+              st.rerun()
+        elif current_fu_fb == "yes":
+          st.success(
+              "✨ Cô rất mừng vì con đã thấy nhẹ lòng hơn! Cố lên con nhé."
+          )
+        elif current_fu_fb == "no":
+          st.info(
+              "💡 Con đừng giữ trong lòng, hãy viết tiếp bên dưới điều con còn"
+              " lo lắng nhé."
+          )
+
+  # Ô TÂM SỰ TIẾP NỐI
   fu_key = f"fu_text_{st.session_state.get('fu_counter', 0)}"
   with st.form("follow_up_form"):
     follow_up_msg = st.text_area(
