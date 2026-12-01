@@ -523,17 +523,26 @@ with st.expander(
           "✨ Tuyệt vời lắm! Cơn giận đã nguôi bớt rồi, giờ cô trò mình cùng suy"
           " ngẫm cách giải quyết nhé."
       )
-  with tab_tear:
+ with tab_tear:
+    if "tear_cleared" not in st.session_state:
+        st.session_state["tear_cleared"] = False
+
+    def clear_tear_text():
+        st.session_state["tear_box"] = ""
+        st.session_state["tear_cleared"] = True
+
     st.text_area(
         "Viết hết những lời bực bội vào đây:",
         placeholder="Con ghét bạn vì bạn trêu chọc con, gọi tên ba mẹ con...",
         key="tear_box",
     )
-    if st.button("🔥 Xé bỏ & Thổi bay"):
-      st.success(
-          "Đã xé bỏ hoàn toàn! Con đã chọn cách giải tỏa văn minh thay vì gây gổ"
-          " xích mích."
-      )
+    st.button("🔥 Xé bỏ & Thổi bay", on_click=clear_tear_text)
+    if st.session_state.get("tear_cleared", False):
+        st.success(
+            "✨ Đã xé bỏ hoàn toàn! Con đã chọn cách giải tỏa văn minh thay vì gây gổ"
+            " xích mích."
+        )
+      
 
 st.markdown("---")
 
